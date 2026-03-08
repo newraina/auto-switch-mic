@@ -67,6 +67,21 @@ AudioObjectAddPropertyListenerBlock(
     switchToTarget()
 }
 
+// 监听默认输入设备变化（被其他程序或系统切换时自动切回）
+var defaultInputAddr = AudioObjectPropertyAddress(
+    mSelector: kAudioHardwarePropertyDefaultInputDevice,
+    mScope: kAudioObjectPropertyScopeGlobal,
+    mElement: kAudioObjectPropertyElementMain
+)
+
+AudioObjectAddPropertyListenerBlock(
+    AudioObjectID(kAudioObjectSystemObject),
+    &defaultInputAddr,
+    nil
+) { _, _ in
+    switchToTarget()
+}
+
 // 启动时也执行一次
 switchToTarget()
 
