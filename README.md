@@ -8,41 +8,25 @@ macOS 菜单栏应用，自动将默认麦克风切换到指定设备（默认 D
 
 - 菜单栏常驻麦克风图标，图标状态反映当前工作状态
 - 点击菜单可查看当前输入设备、启用/停用自动切换、选择目标麦克风
+- 开机自动启动（通过 SMAppService，可在系统设置 > 登录项中查看）
 - 配置自动保存，重启后恢复
 
 ## 编译
 
 ```bash
-swiftc auto_switch_mic.swift -framework AppKit -framework CoreAudio -o auto_switch_mic
+make
 ```
 
 ## 使用
 
-直接运行：
-
 ```bash
-./auto_switch_mic
+open AutoSwitchMic.app
 ```
 
 程序启动后会在菜单栏显示麦克风图标，点击即可配置目标设备和开关。
 
-## 开机自启
-
-将 plist 文件放到 `~/Library/LaunchAgents/`：
+## 安装到 /Applications
 
 ```bash
-cp com.auto-switch-mic.plist ~/Library/LaunchAgents/
-launchctl load ~/Library/LaunchAgents/com.auto-switch-mic.plist
-```
-
-停止服务：
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.auto-switch-mic.plist
-```
-
-查看日志：
-
-```bash
-cat /tmp/auto-switch-mic.log
+make install
 ```

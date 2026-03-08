@@ -1,3 +1,4 @@
 auto_switch_mic
+AutoSwitchMic.app/
 *.o
 .DS_Store

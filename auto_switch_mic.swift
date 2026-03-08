@@ -1,5 +1,6 @@
 import AppKit
 import CoreAudio
+import ServiceManagement
 
 // MARK: - Audio Helpers
 
@@ -96,7 +97,35 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // MARK: - Launch at Login
+
+    var launchAtLogin: Bool {
+        SMAppService.mainApp.status == .enabled
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+                NSLog("Login item registered")
+            } else {
+                try SMAppService.mainApp.unregister()
+                NSLog("Login item unregistered")
+            }
+        } catch {
+            NSLog("Failed to update login item: %@", error.localizedDescription)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Migrate: remove old LaunchAgent plist if present
+        let oldPlist = NSHomeDirectory() + "/Library/LaunchAgents/com.auto-switch-mic.plist"
+        if FileManager.default.fileExists(atPath: oldPlist) {
+            try? FileManager.default.removeItem(atPath: oldPlist)
+            NSLog("Migrated: removed old LaunchAgent plist")
+            setLaunchAtLogin(true)
+        }
+
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         let menu = NSMenu()
@@ -135,6 +164,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         toggleItem.state = isEnabled ? .on : .off
         menu.addItem(toggleItem)
 
+        // Launch at login
+        let loginItem = NSMenuItem(
+            title: "开机自动启动",
+            action: #selector(toggleLaunchAtLogin),
+            keyEquivalent: ""
+        )
+        loginItem.target = self
+        loginItem.state = launchAtLogin ? .on : .off
+        menu.addItem(loginItem)
+
         menu.addItem(NSMenuItem.separator())
 
         // Device list
@@ -168,6 +207,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func toggleEnabled() {
         isEnabled = !isEnabled
+    }
+
+    @objc func toggleLaunchAtLogin() {
+        setLaunchAtLogin(!launchAtLogin)
     }
 
     @objc func selectDevice(_ sender: NSMenuItem) {
@@ -263,7 +306,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 // MARK: - Main
 
 let app = NSApplication.shared
-app.setActivationPolicy(.accessory)
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()
